@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文桥 Literary Bridge</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf7; --ink:#2a241f; --muted:#837663;
+    --line:#e6dbc6; --accent:#b4432f; --teal:#2f6f6a;
+    --ok:#3a7d44; --mid:#c07f1f; --low:#b4432f; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.65}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0;letter-spacing:1px}
+  h1 small{font-size:14px;color:var(--muted);font-weight:400}
+  .tagline{color:var(--muted);font-size:13px}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .badge.demo{color:#8a5a10;background:#f7ecd7;border-color:#e8d5ae}
+  .badge.live{color:#2c5e33;background:#e4efe2;border-color:#cfe3cb}
+  .grid{display:grid;grid-template-columns:420px 1fr;gap:22px;margin-top:20px}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin-top:14px}
+  .panel{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{border-color:var(--accent);color:var(--accent);background:#fdf1ee}
+  textarea{width:100%;min-height:130px;margin-top:10px;padding:12px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;font-size:15px;resize:vertical;color:var(--ink);
+    font-family:Georgia,"Songti SC","SimSun",serif}
+  textarea:focus{outline:2px solid #e5c9b3}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    font-size:14px;color:var(--ink)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+    padding:11px 24px;font-size:15px;cursor:pointer}
+  .btn:disabled{opacity:.55;cursor:default}
+  .count{color:var(--muted);font-size:12px;margin-left:auto}
+  .hint{color:var(--muted);font-size:12px;margin-top:10px}
+  .placeholder{color:var(--muted);text-align:center;padding:36px 10px}
+  .meta{color:var(--muted);font-size:12px;margin:0 0 8px}
+  .label{font-size:12px;color:var(--muted);letter-spacing:2px;margin-bottom:6px}
+  .serif{font-family:Georgia,"Songti SC","SimSun",serif;font-size:17px}
+  .trans{border-left:3px solid var(--teal);padding-left:12px;margin-top:8px}
+  .score-card{display:flex;gap:18px;align-items:center}
+  .donut{width:110px;height:110px;border-radius:50%;flex:none;position:relative}
+  .donut-hole{position:absolute;inset:14px;border-radius:50%;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut-hole b{font-size:22px}
+  .donut-hole span{font-size:11px;color:var(--muted)}
+  .score-note h3{margin:0 0 6px;font-size:16px}
+  .score-note p{margin:0;color:var(--muted);font-size:13px}
+  .comp{margin-top:10px}
+  .comp .top{display:flex;justify-content:space-between;font-size:13px}
+  .bar{height:14px;background:#efe7d6;border-radius:7px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;width:0;border-radius:7px;transition:width .9s ease}
+  .comp .note{font-size:12px;color:var(--muted);margin-top:2px}
+  details.gap{margin-top:12px}
+  details.gap summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;
+    align-items:center;gap:10px}
+  details.gap summary::-webkit-details-marker{display:none}
+  .gap-quote{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:700}
+  .gap-hint{color:var(--teal);font-size:12px;white-space:nowrap}
+  .gap-body{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+  .gap-body dt{font-size:12px;color:var(--muted);margin-top:8px}
+  .gap-body dd{margin:2px 0 0;font-size:14px}
+  .tag{font-size:12px;padding:2px 9px;border-radius:999px;margin-left:8px;white-space:nowrap}
+  .tag.ok{color:#2c5e33;background:#e4efe2}
+  .tag.mid{color:#8a5a10;background:#f7ecd7}
+  .tag.low{color:#8f2f1f;background:#f8e3dd}
+  .reader{background:#f0f5f4;border-color:#cfe0dd}
+  .reader .label{color:var(--teal)}
+  .reply{background:#fbf5ea;border-color:#e8d5ae}
+  .reply .label{color:#8a5a10}
+  .fine{font-size:12px;color:var(--muted);margin-top:14px}
+  footer{margin-top:30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+  .err{border-color:#e5b8ac;background:#fdf0ec;color:#8f2f1f}
+  .info{border-color:#e8d5ae;background:#fdf8ea;color:#6d5a2a}
+  .loading{color:var(--muted);animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>文桥 <small>Literary Bridge</small></h1>
+    <span id="mode-badge" class="badge demo">检测中…</span>
+  </header>
+  <div class="tagline">翻译之外，让理解抵达 —— 直译丢了什么，我们把它摆出来。</div>
+
+  <div class="grid">
+    <section class="card panel">
+      <div class="label">试试内置示例</div>
+      <div id="chips" class="chips"></div>
+      <textarea id="input" maxlength="2000"
+        placeholder="点上方示例，或粘贴一段想真正读懂的文字（诗歌、俚语、客套、邮件都行）…"></textarea>
+      <div class="row">
+        <select id="target">
+          <option value="自动（译成另一侧语言）">方向：自动（中 ↔ 英）</option>
+          <option value="英语">译成英文</option>
+          <option value="中文">译成中文</option>
+        </select>
+        <button id="go" class="btn">开始解析</button>
+        <span id="count" class="count">0 / 2000</span>
+      </div>
+      <div class="hint">解析内容包括：自然译文、语义成分存活度、不可译点五问卡、对方脑中的版本。</div>
+    </section>
+
+    <section>
+      <div id="result">
+        <div class="card placeholder">点一个示例，或粘贴一段文字，理解报告会出现在这里。</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    文桥 Literary Bridge（暂定名）· 知乎黑客松 S3 参赛作品 ·
+    示例文本含公版作品（王维诗）与常见表达；AI 生成内容均已按依据程度标注。
+  </footer>
+</div>
+
+<script>
+var DEMO_NOTICE = '当前是「示例模式」（云端还未配置 AI Key），可完整体验 5 个内置示例；配置 Key 后即可实时分析任意文本。';
+
+var EXAMPLES = [
+  {
+    id: "yangguan",
+    label: "劝君更尽一杯酒",
+    text: "劝君更尽一杯酒，西出阳关无故人。",
+    analysis: {
+      meta: { direction: "中 → 英", source: "王维《送元二使安西》（公版）" },
+      translation: "One more cup of wine, I urge you — west of Yang Pass, there will be no old friends.",
+      loss_score: 52,
+      components: [
+        { name: "字面信息", survival: 95, note: "事件与地点完整保留。" },
+        { name: "送别之情", survival: 70, note: "情感仍在，但“劝”的动作感弱化了。" },
+        { name: "酒礼习俗", survival: 40, note: "以酒饯别的仪式感需要背景知识才能读出。" },
+        { name: "典故与地理", survival: 25, note: "阳关作为“中原尽头”的象征义基本丢失。" },
+        { name: "诗意留白", survival: 30, note: "言外之意的余韵被译文说破、填满。" }
+      ],
+      untranslatables: [
+        {
+          quote: "阳关",
+          literal: "Yang Pass（音译地名）",
+          why_hard: "它不只是地名，更是唐代人心中“中原文明尽头”的坐标。",
+          cultural_background: "阳关位于今甘肃敦煌西南，是丝绸之路上的出关要隘。出了阳关即离开国境，“西出阳关无故人”的苍凉正来自这个地理心理。",
+          loss: "直译成陌生音译后，英语读者只看到一个不认识的专名，读不出“从此踏入完全陌生世界”的分量。",
+          how_to_explain: "可解释为 the last outpost before the unknown —— 中原的最后一道关隘，出了它就是全然陌生的世界。",
+          evidence: "可靠"
+        },
+        {
+          quote: "更尽一杯酒",
+          literal: "drink one more cup of wine",
+          why_hard: "英语没有与“劝酒”对应的礼仪动词，“更尽”的劝邀感依赖中国的送别酒俗。",
+          cultural_background: "唐人送行有饯饮之俗，在长亭或关前以酒寄情；“更尽”是把不舍折进“再来一杯”的日常动作里。",
+          loss: "直译只剩“多喝一杯”的字面动作，惜别的仪式感与克制的深情消失。",
+          how_to_explain: "可说明：这是离别宴上的“最后一杯”仪式，功能上接近 a final toast at a farewell，但承载的情感分量更重。",
+          evidence: "部分可靠"
+        }
+      ],
+      reader_view: "英语读者会看到一场有地名的告别和一杯酒；“帝国边界的最后一步”与“以酒代语的惜别”两层深意，需要解释才能抵达。",
+      reply_suggestion: null
+    }
+  },
+  {
+    id: "neijuan",
+    label: "内卷",
+    text: "这个行业太卷了，大家都在拼命加班，可谁也没有多赚到什么。",
+    analysis: {
+      meta: { direction: "中 → 英", source: "常见职场口语" },
+      translation: "This industry is a hopeless rat race — everyone puts in brutal overtime, yet no one actually comes out ahead.",
+      loss_score: 58,
+      components: [
+        { name: "字面信息", survival: 90, note: "加班与“没有多得”的核心事实保留。" },
+        { name: "竞争语义", survival: 85, note: "rat race 传递了零和竞争感。" },
+        { name: "情绪底色", survival: 60, note: "疲惫与自嘲混合的语气有损耗。" },
+        { name: "社会语境", survival: 30, note: "教育—职场的系统性背景对英语读者不可见。" }
+      ],
+      untranslatables: [
+        {
+          quote: "卷 / 内卷",
+          literal: "involution",
+          why_hard: "involution 是人类学术语（格尔茨研究爪哇农业时使用），指“没有增长的复杂化”，与中文网络语境的“内卷”并不等义；直译反而制造假等价。",
+          cultural_background: "中文互联网里的“内卷”指：付出不断加码、回报并不增长、退出成本又高的系统性消耗竞争，常见于升学、求职与职场讨论。",
+          loss: "用 involution 直译，英语读者要么看不懂，要么误以为是严肃学术概念；“卷”字的疲惫感和自嘲完全丢失。",
+          how_to_explain: "可解释为 a zero-sum rat race where everyone works harder just to stay in place，并说明它折射的是竞争加剧下的集体疲惫。",
+          evidence: "部分可靠"
+        }
+      ],
+      reader_view: "英语读者能 get 到“恶性竞争、白努力”，但读不出这背后一整代人的教育—职场叙事与自嘲式幽默。",
+      reply_suggestion: null
+    }
+  },
+  {
+    id: "gaitian",
+    label: "改天请你吃饭",
+    text: "今天聊得开心，改天请你吃饭，我请客！",
+    analysis: {
+      meta: { direction: "中 → 英", source: "日常客套语" },
+      translation: "Great talking with you today — I'll treat you to dinner sometime!",
+      loss_score: 48,
+      components: [
+        { name: "字面信息", survival: 95, note: "吃饭、请客的字面都在。" },
+        { name: "关系温度", survival: 55, note: "热情保留，但“客套”与“真约”的边界模糊了。" },
+        { name: "社交默契", survival: 15, note: "“改天”作为收尾礼仪的功能对英语读者不可见。" }
+      ],
+      untranslatables: [
+        {
+          quote: "改天",
+          literal: "someday / sometime",
+          why_hard: "它通常不是时间承诺，而是社交润滑：给对话一个温暖而不担责任的收尾。",
+          cultural_background: "中文客套里，“改天请你吃饭”常用于结束一段愉快交谈，双方默认它可能不会兑现；相对地，“明天怎么样”才是真邀约。",
+          loss: "直译成 sometime 后，英语读者可能真的在等一封永远不来的邀约。",
+          how_to_explain: "功能上接近英语寒暄里的 We should grab a meal sometime —— 两边都有这类不落地的客气话，差别在于中文里它使用频率更高、几乎是固定收尾。",
+          evidence: "部分可靠"
+        }
+      ],
+      reader_view: "英语读者可能把它当成真实的饭局邀约开始等待，或至少困惑“改天到底是哪天”。",
+      reply_suggestion: null
+    }
+  },
+  {
+    id: "breakaleg",
+    label: "break a leg",
+    text: "You're on in five minutes — break a leg!",
+    analysis: {
+      meta: { direction: "英 → 中", source: "英语剧场行话" },
+      translation: "你五分钟后上场——祝演出顺利！",
+      loss_score: 42,
+      components: [
+        { name: "字面信息", survival: 10, note: "若直译成“摔断腿”，字面为零甚至为负（吓人）。" },
+        { name: "祝愿功能", survival: 90, note: "鼓励与祝愿的功能完整传达。" },
+        { name: "剧场传统", survival: 20, note: "为何用反话祝吉的行规背景丢失。" }
+      ],
+      untranslatables: [
+        {
+          quote: "break a leg",
+          literal: "摔断一条腿",
+          why_hard: "它以“说反话”来避讳：剧场传统认为直接说 good luck 会招来厄运，于是用看似凶话表达祝吉。",
+          cultural_background: "西方剧场的一种迷信传统；常见解释与谢幕屈膝动作等有关，确切起源已不可考。中文戏曲行当也有“说破不吉”的类似避讳心理。",
+          loss: "直译会让中文读者毛骨悚然；祝福的机智感与“行话”的归属感全部丢失。",
+          how_to_explain: "可解释为“演出前的行话祝福”，类似中文里用反话讨吉利；并注明其起源诸说不一。",
+          evidence: "部分可靠"
+        }
+      ],
+      reader_view: "中文读者若不经解释，会以为对方在诅咒自己；解释后才能领会舞台行业这种黑色幽默式的祝福。",
+      reply_suggestion: null
+    }
+  },
+  {
+    id: "per-my-last-email",
+    label: "Per my last email",
+    text: "Per my last email, I'm still waiting on the signed contract. Could you advise on the timeline?",
+    analysis: {
+      meta: { direction: "英 → 中", source: "英语职场邮件" },
+      translation: "如前一封邮件所述，签署版合同仍在流程中。想请教一下时间表方面如何安排？",
+      loss_score: 42,
+      components: [
+        { name: "事务信息", survival: 95, note: "催合同的事实完整。" },
+        { name: "不满情绪", survival: 25, note: "“我不是说过了吗”的克制火气几乎全部蒸发。" },
+        { name: "职场语用", survival: 20, note: "英语职场“礼貌升级”的信号系统未被译出。" }
+      ],
+      untranslatables: [
+        {
+          quote: "Per my last email",
+          literal: "如我上一封邮件所述",
+          why_hard: "它在英语职场邮件里是著名的“礼貌性不满”：字面是引用前信，实际在说“我已经说过一次了，你没看”。",
+          cultural_background: "英语（尤其美式）职场偏好间接冲突管理，用格式化礼貌句包裹催促与责备；这个短语已成为“被动攻击式礼貌”的标志。",
+          loss: "直译后中文读者只看到中性引用，接收不到“对方已经不耐烦”的信号，可能错过修复关系的时机。",
+          how_to_explain: "相当于中文职场的“如前所述，麻烦再看一下”，但温度更低，接近“我上次已经发过了”。",
+          evidence: "部分可靠"
+        },
+        {
+          quote: "Could you advise",
+          literal: "能否给予指点",
+          why_hard: "看似请教，实为推进器：把“你该给我个答复”包装成请求。",
+          cultural_background: "同属英语职场间接语用：用请示句式施加行动压力，避免命令式表达。",
+          loss: "直译成“请教”会让中文读者以为对方姿态很低，误判双方的关系与紧急程度。",
+          how_to_explain: "功能上等价于“麻烦给个明确时间”，只是保留了对方面子的包装。",
+          evidence: "部分可靠"
+        }
+      ],
+      reader_view: "中文读者以为这是礼貌的例行跟进；实际上对方已二次催促并开始失去耐心——此刻需要的是道歉加行动，而不是回一封同样礼貌的邮件。",
+      reply_suggestion: "先认账、再给行动，例如：Apologies for the delay — the signed contract is attached now, and it will reach you within 24 hours.（致歉 + 具体交付时间，把温度降回来）"
+    }
+  }
+];
+
+var state = { exampleId: null };
+var liveMode = false;
+var chipsEl = document.getElementById('chips');
+var ta = document.getElementById('input');
+var btn = document.getElementById('go');
+var sel = document.getElementById('target');
+var badge = document.getElementById('mode-badge');
+var result = document.getElementById('result');
+var count = document.getElementById('count');
+
+function esc(x){ return String(x == null ? '' : x)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderChips(){
+  var html = '';
+  for (var i = 0; i < EXAMPLES.length; i++){
+    html += '<button type="button" class="chip" data-id="' + esc(EXAMPLES[i].id) + '">' +
+            esc(EXAMPLES[i].label) + '</button>';
+  }
+  chipsEl.innerHTML = html;
+  chipsEl.addEventListener('click', function(ev){
+    var b = ev.target.closest('.chip');
+    if (!b) return;
+    state.exampleId = b.getAttribute('data-id');
+    for (var j = 0; j < EXAMPLES.length; j++){
+      if (EXAMPLES[j].id === state.exampleId){ ta.value = EXAMPLES[j].text; break; }
+    }
+    markActive(); updateCount();
+  });
+}
+function markActive(){
+  var cs = chipsEl.children;
+  for (var i = 0; i < cs.length; i++){
+    cs[i].className = 'chip' + (cs[i].getAttribute('data-id') === state.exampleId ? ' active' : '');
+  }
+}
+function updateCount(){ count.textContent = ta.value.length + ' / 2000'; }
+ta.addEventListener('input', function(){ state.exampleId = null; markActive(); updateCount(); });
+
+function setBadge(mode){
+  badge.className = 'badge ' + (mode === 'live' ? 'live' : 'demo');
+  badge.textContent = mode === 'live' ? 'AI 实时分析' : '预置示例数据';
+}
+
+function renderError(m){
+  result.innerHTML = '<div class="card err"><b>出错了</b><p>' + esc(m) + '</p></div>';
+}
+
+function scoreColor(p){ return p >= 70 ? 'var(--ok)' : (p >= 40 ? 'var(--mid)' : 'var(--low)'); }
+function evidenceTag(t){
+  var cls = t.indexOf('可靠') === 0 ? 'ok' : (t.indexOf('依据不足') === 0 ? 'low' : 'mid');
+  return '<span class="tag ' + cls + '">依据：' + esc(t) + '</span>';
+}
+
+function render(res){
+  setBadge(res.mode === 'live' ? 'live' : 'demo');
+  var a = res.analysis || {};
+  var html = '';
+
+  html += '<div class="card"><div class="label">译文</div>';
+  if (a.meta){ html += '<p class="meta">' + esc(a.meta.direction || '') + ' · ' + esc(a.meta.source || '') + '</p>'; }
+  html += '<div class="serif">' + esc(a.translation || '') + '</div></div>';
+
+  var pct = Math.max(0, Math.min(100, Math.round(Number(a.loss_score) || 0)));
+  html += '<div class="card score-card"><div class="donut" style="background:conic-gradient(' +
+          scoreColor(pct) + ' ' + pct + '%, var(--line) 0)">' +
+          '<div class="donut-hole"><b>' + pct + '%</b><span>有效传输</span></div></div>' +
+          '<div class="score-note"><h3>翻译有效传输率</h3>' +
+          '<p>衡量译文保留了原文多少语义成分。数值为评估参考值，不是精确度量。</p></div></div>';
+
+  if (a.components && a.components.length){
+    html += '<div class="card"><div class="label">语义成分存活度</div>';
+    for (var i = 0; i < a.components.length; i++){
+      var c = a.components[i];
+      var v = Math.max(0, Math.min(100, Math.round(Number(c.survival) || 0)));
+      html += '<div class="comp"><div class="top"><span>' + esc(c.name) + '</span><span>' + v + '%</span></div>' +
+              '<div class="bar"><i data-w="' + v + '" style="background:' + scoreColor(v) + '"></i></div>' +
+              (c.note ? '<div class="note">' + esc(c.note) + '</div>' : '') + '</div>';
+    }
+    html += '</div>';
+  }
+
+  if (a.untranslatables && a.untranslatables.length){
+    html += '<div class="card"><div class="label">不可译点 · 五问拆解</div>';
+    for (var k = 0; k < a.untranslatables.length; k++){
+      var u = a.untranslatables[k];
+      html += '<details class="gap"><summary><span class="gap-quote">「' + esc(u.quote) + '」</span>' +
+              '<span class="gap-hint">为什么难译 →</span></summary><div class="gap-body">' +
+              '<dl><dt>字面直译</dt><dd>' + esc(u.literal) + evidenceTag(u.evidence) + '</dd>' +
+              '<dt>为什么难译</dt><dd>' + esc(u.why_hard) + '</dd>' +
+              '<dt>文化背景</dt><dd>' + esc(u.cultural_background) + '</dd>' +
+              '<dt>直译会损失什么</dt><dd>' + esc(u.loss) + '</dd>' +
+              '<dt>如何向对方解释</dt><dd>' + esc(u.how_to_explain) + '</dd></dl></div></details>';
+    }
+    html += '</div>';
+  } else {
+    html += '<div class="card"><div class="label">不可译点</div><p>本次未检出明显的直译缺口。</p></div>';
+  }
+
+  if (a.reader_view){
+    html += '<div class="card reader"><div class="label">对方脑中的版本</div><p>' + esc(a.reader_view) + '</p></div>';
+  }
+  if (a.reply_suggestion){
+    html += '<div class="card reply"><div class="label">得体回复建议</div><p>' + esc(a.reply_suggestion) + '</p></div>';
+  }
+
+  html += '<div class="fine">' + (res.mode === 'live'
+    ? '本条为 AI 实时生成：存活度是评估参考值；文化解释已按依据程度标注，未确证的内容会标为“依据不足”。'
+    : '本条为预先撰写的演示数据，用于展示产品形态，不代表实时 AI 输出。') + '</div>';
+
+  result.innerHTML = html;
+
+  var bars = document.querySelectorAll('.bar > i');
+  for (var b = 0; b < bars.length; b++){
+    (function(el){
+      var w = el.getAttribute('data-w');
+      setTimeout(function(){ el.style.width = w + '%'; }, 60);
+    })(bars[b]);
+  }
+}
+
+function findExample(){
+  if (state.exampleId){
+    for (var j = 0; j < EXAMPLES.length; j++){
+      if (EXAMPLES[j].id === state.exampleId) return EXAMPLES[j];
+    }
+  }
+  var text = ta.value.trim();
+  for (var k = 0; k < EXAMPLES.length; k++){
+    if (EXAMPLES[k].text === text) return EXAMPLES[k];
+  }
+  return null;
+}
+
+function analyze(){
+  var text = ta.value.trim();
+  if (!text){
+    result.innerHTML = '<div class="card info">请先点一个示例，或粘贴一段想理解的文字。</div>';
+    return;
+  }
+
+  if (!liveMode){
+    var hit = findExample();
+    if (hit){ render({ mode: 'demo', analysis: hit.analysis }); return; }
+    result.innerHTML = '<div class="card info"><b>示例模式</b><p>' + esc(DEMO_NOTICE) + '</p></div>';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = '解析中…';
+  result.innerHTML = '<div class="card loading">正在解析…（实时 AI 模式约需 10–30 秒）</div>';
+  fetch('/api/analyze', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text, target: sel.value, exampleId: state.exampleId || '' })
+  })
+  .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+  .then(function(o){
+    btn.disabled = false; btn.textContent = '开始解析';
+    if (!o.ok || !o.j || o.j.mode === 'error'){
+      renderError(o.j && o.j.message ? o.j.message : '未知错误');
+      return;
+    }
+    render(o.j);
+  })
+  .catch(function(){
+    btn.disabled = false; btn.textContent = '开始解析';
+    renderError('网络异常，请稍后刷新重试。');
+  });
+}
+btn.addEventListener('click', analyze);
+
+renderChips(); updateCount();
+fetch('/api/health').then(function(r){ return r.json(); }).then(function(j){
+  liveMode = (j.mode === 'live');
+  setBadge(liveMode ? 'live' : 'demo');
+  if (!liveMode){
+    result.innerHTML = '<div class="card info"><b>示例模式已就绪</b><p>' +
+      '点上方任意示例即可看到完整的理解报告。配置 AI Key 后，这里可实时分析任意文本。</p></div>';
+  }
+}).catch(function(){ setBadge('demo'); });
+</script>
+</body>
+</html>
